@@ -108,7 +108,7 @@
       ctx.lineCap = 'butt';
       /* a darker full-width pass, then a narrower lit core, reads as a
          round wire instead of a flat ribbon */
-      var edge = shade * 0.42;
+      var edge = shade * 0.5;
       ctx.strokeStyle = 'rgb(' + (base[0] * edge | 0) + ',' + (base[1] * edge | 0) + ',' + (base[2] * edge | 0) + ')';
       ctx.lineWidth = lw;
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
@@ -140,7 +140,7 @@
   /* One look per beat: first order, microsprings, landing gear, own steel. */
   var LOOKS = [
     { turns: 7, radius: 0.15, length: 0.42, wire: 0.13, temper: 0 },
-    { turns: 26, radius: 0.07, length: 0.56, wire: 0.1, temper: 0.08 },
+    { turns: 26, radius: 0.07, length: 0.56, wire: 0.065, temper: 0.08 },
     { turns: 5.2, radius: 0.23, length: 0.58, wire: 0.3, temper: 0 },
     { turns: 9, radius: 0.19, length: 0.62, wire: 0.17, temper: 1 }
   ];
@@ -206,7 +206,7 @@
       var fc = clamp(f, 0.5, n - 0.5);
       for (var b = 0; b < n; b++) {
         var d = fc - (b + 0.5);
-        var a = clamp((0.5 - Math.abs(d)) / 0.18, 0, 1);
+        var a = clamp((0.5 - Math.abs(d)) / 0.12, 0, 1);
         beats[b].style.setProperty('--a', a.toFixed(3));
         beats[b].style.setProperty('--dir', d < 0 ? '1' : '-1');
         beats[b].setAttribute('aria-hidden', a < 0.5 ? 'true' : 'false');
