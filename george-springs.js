@@ -105,15 +105,17 @@
       var depth = clamp(0.55 + ((A.s + B.s) * 0.5 - 1) * 3, 0.35, 1);
       var shade = (0.16 + 0.84 * lit) * depth;
       var lw = wire * (A.s + B.s) * 0.5;
+      ctx.lineCap = 'butt';
       ctx.strokeStyle = 'rgb(' + (base[0] * shade | 0) + ',' + (base[1] * shade | 0) + ',' + (base[2] * shade | 0) + ')';
       ctx.lineWidth = lw;
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
       var spec = Math.pow(lit, 9) * depth;
       if (spec > 0.04) {
         ctx.strokeStyle = 'rgba(255,255,255,' + (spec * 0.85).toFixed(3) + ')';
-        ctx.lineWidth = Math.max(0.6, lw * 0.28);
+        ctx.lineWidth = Math.max(0.6, lw * 0.22);
+        ctx.lineCap = 'round';
         var off = lw * 0.2;
-        ctx.beginPath(); ctx.moveTo(A.x - off * 0.5, A.y - off); ctx.lineTo(B.x - off * 0.5, B.y - off); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(A0.x - off * 0.5, A0.y - off); ctx.lineTo(B0.x - off * 0.5, B0.y - off); ctx.stroke();
       }
     }
   };
@@ -164,14 +166,14 @@
       heroCoil.draw({
         turns: 9,
         radius: ph ? 0.2 : 0.15,
-        length: mix(ph ? 0.95 : 0.62, ph ? 0.55 : 0.38, hp),
+        length: mix(ph ? 0.95 : 0.54, ph ? 0.55 : 0.34, hp),
         wire: 0.15,
         temper: mix(0.55, 1, hp),
         spin: hp * Math.PI * 1.4 + state.px * 0.5,
-        yaw: (ph ? 0.5 : 0.62) + state.px * 0.18,
+        yaw: (ph ? 0.5 : 0.5) + state.px * 0.18,
         roll: (ph ? -0.42 : -0.24) + state.py * 0.06,
-        cx: ph ? 0.5 : 0.62,
-        cy: ph ? 0.3 : 0.38
+        cx: ph ? 0.5 : 0.6,
+        cy: ph ? 0.3 : 0.42
       });
       open.style.setProperty('--gs-out', clamp((state.heroP - 0.15) / 0.6, 0, 1).toFixed(3));
     }
