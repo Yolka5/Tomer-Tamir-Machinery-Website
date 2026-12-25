@@ -173,7 +173,7 @@
         turns: 9,
         radius: ph ? 0.2 : 0.15,
         length: mix(ph ? 0.95 : 0.54, ph ? 0.55 : 0.34, hp),
-        wire: 0.15,
+        wire: 0.19,
         temper: mix(0.55, 1, hp),
         spin: hp * Math.PI * 1.4 + state.px * 0.5,
         yaw: (ph ? 0.5 : 0.5) + state.px * 0.18,
@@ -283,7 +283,7 @@
     }
   }
   if (window.WebGLRenderingContext) {
-    import('./george-springs-3d.js?v=2').then(function (m) {
+    import('./george-springs-3d.js?v=3').then(function (m) {
       var ph = phone();
       try {
         if (heroCoil) { var h3 = m.createSpring3D(heroCoil.canvas, { phone: ph }); if (h3) heroCoil = h3; }

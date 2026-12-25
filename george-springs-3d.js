@@ -49,6 +49,63 @@ function studioEnvironment(renderer) {
   return tex;
 }
 
+/* Rebuild the centreline and the tube around it. Units are CSS pixels. */
+export function fillSpring(S, turns, R, L, wr) {
+const N = S.N, M = S.M, ring = M + 1, capStart = (N + 1) * ring;
+const pos = S.pos, nor = S.nor, cx = S.cx, cy = S.cy, cz = S.cz;
+  const dead = Math.min(0.9, turns * 0.1);          /* closed coils each end */
+  const ramp = Math.min(0.45, turns * 0.05);        /* pitch blend into the active coils */
+  const solidPitch = wr * 2.02;
+  const active = Math.max(0.2, turns - 2 * dead);
+  const pActive = Math.max(solidPitch, (L - 2 * dead * solidPitch) / active);
+  const du = turns / N;
+  let x = 0;
+  for (let i = 0; i <= N; i++) {
+    const u = i * du;
+    const s = smoothstep(dead - ramp * 0.5, dead + ramp * 0.5, u) * (1 - smoothstep(turns - dead - ramp * 0.5, turns - dead + ramp * 0.5, u));
+    if (i > 0) x += (solidPitch + (pActive - solidPitch) * s) * du;
+    const th = u * Math.PI * 2;
+    cx[i] = x; cy[i] = R * Math.cos(th); cz[i] = R * Math.sin(th);
+  }
+  const half = x / 2;
+  const flat = half - wr;                           /* ground ends: the end coil lies flat */
+  for (let i = 0; i <= N; i++) {
+    let v = cx[i] - half;
+    if (v < -flat) v = -flat; else if (v > flat) v = flat;
+    cx[i] = v;
+  }
+  let tx, ty, tz;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(N, i + 1);
+    tx = cx[b] - cx[a]; ty = cy[b] - cy[a]; tz = cz[b] - cz[a];
+    let tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+    const th = i * du * Math.PI * 2;
+    let rx = 0, ry = Math.cos(th), rz = Math.sin(th);
+    const dot = rx * tx + ry * ty + rz * tz;
+    rx -= dot * tx; ry -= dot * ty; rz -= dot * tz;
+    const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+    const bx = ty * rz - tz * ry, by = tz * rx - tx * rz, bz = tx * ry - ty * rx;
+    for (let j = 0; j <= M; j++) {
+      const ph = j / M * Math.PI * 2, c = Math.cos(ph), s = Math.sin(ph);
+      const nx = c * rx + s * bx, ny = c * ry + s * by, nz = c * rz + s * bz;
+      const v = (i * ring + j) * 3;
+      nor[v] = nx; nor[v + 1] = ny; nor[v + 2] = nz;
+      pos[v] = cx[i] + nx * wr; pos[v + 1] = cy[i] + ny * wr; pos[v + 2] = cz[i] + nz * wr;
+    }
+    if (i === 0 || i === N) {
+      const c = i === 0 ? 0 : 1, center = capStart + c * (ring + 1), sign = i === 0 ? -1 : 1;
+      pos[center * 3] = cx[i]; pos[center * 3 + 1] = cy[i]; pos[center * 3 + 2] = cz[i];
+      nor[center * 3] = tx * sign; nor[center * 3 + 1] = ty * sign; nor[center * 3 + 2] = tz * sign;
+      for (let j = 0; j <= M; j++) {
+        const src = (i * ring + j) * 3, dst = (center + 1 + j) * 3;
+        pos[dst] = pos[src]; pos[dst + 1] = pos[src + 1]; pos[dst + 2] = pos[src + 2];
+        nor[dst] = tx * sign; nor[dst + 1] = ty * sign; nor[dst + 2] = tz * sign;
+      }
+    }
+  }
+}
+
+
 export function createSpring3D(oldCanvas, opts) {
   const phone = !!(opts && opts.phone);
   const canvas = document.createElement('canvas');
@@ -155,58 +212,9 @@ export function createSpring3D(oldCanvas, opts) {
     lastShape = '';
   }
 
-  /* Rebuild the centreline and the tube around it. Units are CSS pixels. */
+  const S = { N: N, M: M, pos: pos, nor: nor, cx: cx, cy: cy, cz: cz };
   function build(turns, R, L, wr) {
-    const dead = Math.min(0.9, turns * 0.1);          /* closed coils each end */
-    const ramp = Math.min(0.45, turns * 0.05);        /* pitch blend into the active coils */
-    const solidPitch = wr * 2.02;
-    const active = Math.max(0.2, turns - 2 * dead);
-    const pActive = Math.max(solidPitch, (L - 2 * dead * solidPitch) / active);
-    const du = turns / N;
-    let x = 0;
-    for (let i = 0; i <= N; i++) {
-      const u = i * du;
-      const s = smoothstep(dead - ramp * 0.5, dead + ramp * 0.5, u) * (1 - smoothstep(turns - dead - ramp * 0.5, turns - dead + ramp * 0.5, u));
-      if (i > 0) x += (solidPitch + (pActive - solidPitch) * s) * du;
-      const th = u * Math.PI * 2;
-      cx[i] = x; cy[i] = R * Math.cos(th); cz[i] = R * Math.sin(th);
-    }
-    const half = x / 2;
-    const flat = half - wr;                           /* ground ends: the end coil lies flat */
-    for (let i = 0; i <= N; i++) {
-      let v = cx[i] - half;
-      if (v < -flat) v = -flat; else if (v > flat) v = flat;
-      cx[i] = v;
-    }
-    let tx, ty, tz;
-    for (let i = 0; i <= N; i++) {
-      const a = Math.max(0, i - 1), b = Math.min(N, i + 1);
-      tx = cx[b] - cx[a]; ty = cy[b] - cy[a]; tz = cz[b] - cz[a];
-      let tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
-      const th = i * du * Math.PI * 2;
-      let rx = 0, ry = Math.cos(th), rz = Math.sin(th);
-      const dot = rx * tx + ry * ty + rz * tz;
-      rx -= dot * tx; ry -= dot * ty; rz -= dot * tz;
-      const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
-      const bx = ty * rz - tz * ry, by = tz * rx - tx * rz, bz = tx * ry - ty * rx;
-      for (let j = 0; j <= M; j++) {
-        const ph = j / M * Math.PI * 2, c = Math.cos(ph), s = Math.sin(ph);
-        const nx = c * rx + s * bx, ny = c * ry + s * by, nz = c * rz + s * bz;
-        const v = (i * ring + j) * 3;
-        nor[v] = nx; nor[v + 1] = ny; nor[v + 2] = nz;
-        pos[v] = cx[i] + nx * wr; pos[v + 1] = cy[i] + ny * wr; pos[v + 2] = cz[i] + nz * wr;
-      }
-      if (i === 0 || i === N) {
-        const c = i === 0 ? 0 : 1, center = capStart + c * (ring + 1), sign = i === 0 ? -1 : 1;
-        pos[center * 3] = cx[i]; pos[center * 3 + 1] = cy[i]; pos[center * 3 + 2] = cz[i];
-        nor[center * 3] = tx * sign; nor[center * 3 + 1] = ty * sign; nor[center * 3 + 2] = tz * sign;
-        for (let j = 0; j <= M; j++) {
-          const src = (i * ring + j) * 3, dst = (center + 1 + j) * 3;
-          pos[dst] = pos[src]; pos[dst + 1] = pos[src + 1]; pos[dst + 2] = pos[src + 2];
-          nor[dst] = tx * sign; nor[dst + 1] = ty * sign; nor[dst + 2] = tz * sign;
-        }
-      }
-    }
+    fillSpring(S, turns, R, L, wr);
     posAttr.needsUpdate = true;
     norAttr.needsUpdate = true;
   }
