@@ -273,14 +273,26 @@
 
   /* Upgrade both coils to the real 3D spring when WebGL is there. The 2D
      drawing above stays as the fallback and as the first frame. */
-  if (window.WebGLRenderingContext) {
-    import('./george-springs-3d.js?v=1').then(function (m) {
-      var ph = phone();
-      if (heroCoil) { var h3 = m.createSpring3D(heroCoil.canvas, { phone: ph }); if (h3) heroCoil = h3; }
-      if (seqCoil) { var s3 = m.createSpring3D(seqCoil.canvas, { phone: ph }); if (s3) seqCoil = s3; }
-      render();
-    }).catch(function () { /* keep the 2D coil */ });
+  function note3d(msg) {
+    root.setAttribute('data-gs-3d', msg);
+    if (/[?&]gsdebug/.test(location.search)) {
+      var d = document.createElement('p');
+      d.textContent = 'gs3d: ' + msg;
+      d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;color:#0f0;font:12px monospace';
+      document.body.appendChild(d);
+    }
   }
+  if (window.WebGLRenderingContext) {
+    import('./george-springs-3d.js?v=2').then(function (m) {
+      var ph = phone();
+      try {
+        if (heroCoil) { var h3 = m.createSpring3D(heroCoil.canvas, { phone: ph }); if (h3) heroCoil = h3; }
+        if (seqCoil) { var s3 = m.createSpring3D(seqCoil.canvas, { phone: ph }); if (s3) seqCoil = s3; }
+        render();
+        note3d(h3 ? 'on' : 'no-webgl');
+      } catch (err) { note3d('error ' + (err && err.message)); }
+    }).catch(function (err) { note3d('import ' + (err && err.message)); });
+  } else note3d('no-webgl');
 
   /* Opening words land once the page is ready. */
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('gs-ready'); }); });
