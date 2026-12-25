@@ -1722,6 +1722,7 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   overflow: hidden;
   overflow: clip;
   isolation: isolate;
@@ -1969,6 +1970,41 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
   }
   .door-order__rest,
   .door-order__rest > span { transition: none; }
+}
+
+/* Phones: the sheets become normal stacked sections, so no plate is ever
+   caught half-faded mid-scroll and nothing depends on 100vh with a
+   moving address bar. */
+@media (max-width: 760px) {
+  .film-stack__track { height: auto; }
+  .film-stack__pin {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .film-stack .film-stack__base,
+  .film-stack .film-stack__sheet {
+    position: relative;
+    height: auto;
+    min-height: 86svh;
+    transform: none;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .film-stack .about--film,
+  .film-stack .field-band,
+  .film-stack .door-film { min-height: 86svh; height: auto; }
+  .film-stack__base .about__panel,
+  .film-stack__sheet--fit .about__panel,
+  .film-stack__sheet--door .door-film__copy,
+  .film-stack__sheet--field .field-band__panel {
+    opacity: 1;
+    transform: none;
+  }
+  .about--film .about__scrim {
+    background: linear-gradient(180deg, rgba(10, 11, 13, 0.4) 0%, rgba(10, 11, 13, 0.62) 55%, rgba(10, 11, 13, 0.8) 100%);
+  }
+  .about--film .about__panel { background: rgba(10, 11, 13, 0.32); }
 }
 
 /* ===== Workshop ===== */
