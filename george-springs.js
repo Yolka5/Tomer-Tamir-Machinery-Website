@@ -271,6 +271,17 @@
     }, 80);
   }, { passive: true });
 
+  /* Upgrade both coils to the real 3D spring when WebGL is there. The 2D
+     drawing above stays as the fallback and as the first frame. */
+  if (window.WebGLRenderingContext) {
+    import('./george-springs-3d.js?v=1').then(function (m) {
+      var ph = phone();
+      if (heroCoil) { var h3 = m.createSpring3D(heroCoil.canvas, { phone: ph }); if (h3) heroCoil = h3; }
+      if (seqCoil) { var s3 = m.createSpring3D(seqCoil.canvas, { phone: ph }); if (s3) seqCoil = s3; }
+      render();
+    }).catch(function () { /* keep the 2D coil */ });
+  }
+
   /* Opening words land once the page is ready. */
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('gs-ready'); }); });
 
