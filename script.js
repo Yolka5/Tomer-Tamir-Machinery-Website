@@ -46,7 +46,12 @@
     var current = window.scrollY;
     var target = current;
     var looping = false;
-    var EASE = 0.01;
+    /* Time-based easing: the old 1%-per-frame lerp took ~7s to settle on a
+       60Hz screen and ~3s on 144Hz. TAU is the time constant in seconds, so
+       the glide feels the same on every display and stops shortly after the
+       wheel does. */
+    var TAU = 0.14;
+    var lastT = 0;
 
     function maxScroll() {
       return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -84,11 +89,14 @@
       window.scrollTo({ top: y, left: 0, behavior: 'instant' });
     }
 
-    function loop() {
-      current += (target - current) * EASE;
+    function loop(now) {
+      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+      lastT = now;
+      current += (target - current) * (1 - Math.exp(-dt / TAU));
       if (Math.abs(target - current) < 0.4) {
         current = target;
         looping = false;
+        lastT = 0;
       }
       setScroll(current);
       if (looping) requestAnimationFrame(loop);
@@ -365,8 +373,22 @@
     var fitVid = stack.querySelector('#fit .about__video');
     var doorVid = stack.querySelector('#door .about__video');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var phone = window.matchMedia('(max-width: 760px)');
     var active = false;
     var ticking = false;
+
+    /* On phones the plates are plain stacked sections (see styles.css), so
+       each video just plays while it is on screen. */
+    if (typeof IntersectionObserver !== 'undefined') {
+      var phoneVids = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!phone.matches || reduce.matches) return;
+          if (entry.isIntersecting) entry.target.play().catch(function () {});
+          else entry.target.pause();
+        });
+      }, { threshold: 0.25 });
+      [baseVid, fitVid, doorVid].forEach(function (v) { if (v) phoneVids.observe(v); });
+    }
 
     function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function outCubic(t) { return 1 - Math.pow(1 - t, 3); }
@@ -422,7 +444,7 @@
 
     function paint() {
       if (pin) pin.scrollTop = 0;
-      if (reduce.matches) {
+      if (reduce.matches || phone.matches) {
         stack.style.setProperty('--cover-a', '1');
         stack.style.setProperty('--cover-b', '1');
         stack.style.setProperty('--cover-c', '1');
@@ -447,6 +469,13 @@
     }
 
     function scrollToPlate(which) {
+      if (phone.matches) {
+        var el = which === 'field' ? stack.querySelector('#field') : (which === 'door' ? stack.querySelector('#door') : (which === 'fit' || which === 'sheet') ? stack.querySelector('#fit') : null);
+        el = el || stack;
+        var top = window.scrollY + el.getBoundingClientRect().top - ((document.querySelector('.nav') || {}).offsetHeight || 0);
+        window.scrollTo({ top: top, left: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+        return;
+      }
       var rect = track.getBoundingClientRect();
       var travel = Math.max(0, track.offsetHeight - window.innerHeight);
       var y = window.scrollY + rect.top;
