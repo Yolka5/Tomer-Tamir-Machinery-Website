@@ -1789,7 +1789,7 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
   min-height: 100%;
   display: flex;
   align-items: center;
-  padding: 7rem 0;
+  padding-block: 7rem;
 }
 
 .film-stack .door-film {
@@ -1931,7 +1931,7 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
 
 @media (max-width: 1024px) {
   .film-stack .about--film { padding: 5rem 0; }
-  .film-stack .field-band__content { padding: 5rem 0; }
+  .film-stack .field-band__content { padding-block: 5rem; }
   .door-film__layout {
     padding: 5.5rem 0 4.25rem;
   }
@@ -2071,7 +2071,7 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
   inset: 0;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.35) 48%, rgba(255, 255, 255, 0.02) 100%);
 }
-.field-band__content { position: relative; z-index: 1; padding: 5rem 0; }
+.field-band__content { position: relative; z-index: 1; padding-block: 5rem; }
 .field-band__panel {
   position: relative;
   max-width: 560px;
