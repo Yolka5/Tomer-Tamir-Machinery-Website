@@ -1519,15 +1519,18 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
 
 .animate-in {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out);
+  transform: translateY(24px);
+  filter: blur(4px);
+  transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out), filter 0.7s var(--ease-out);
   transition-delay: var(--delay, 0s);
 }
 
 .animate-in.visible {
   opacity: 1;
   transform: translateY(0);
+  filter: none;
 }
+
 
 .animate-in--left {
   transform: translateX(-32px);
@@ -2622,6 +2625,27 @@ html.award-product-first.award-chrome-in .hero__dots { opacity: 1; }
 .footer__col h4 { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
 .footer__col a { display: block; font-size: 0.875rem; margin-bottom: 0.4rem; transition: opacity 0.2s, transform 0.2s; }
 .footer__col a:hover { opacity: 0.65; transform: translateX(2px); }
+.footer__col .footer__group-link {
+  position: relative;
+  display: inline-block;
+  font-weight: 500;
+}
+.footer__col .footer__group-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d9b46a, #b9783e 30%, #6a4fb3 62%, #3f6fd8);
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer__col .footer__group-link:hover { opacity: 1; }
+.footer__col .footer__group-link:hover::after { transform: scaleX(1); }
+.footer__group { font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s ease; }
+.footer__group span { color: var(--text); font-weight: 500; margin-left: 0.35rem; }
+.footer__group:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .footer__bottom {
   padding-top: 1.5rem;
   border-top: 1px solid var(--border);
@@ -5994,7 +6018,7 @@ body.lightbox-open {
     transition-duration: 0.01ms !important;
   }
   .hero-animate { opacity: 1; transform: none; }
-  .animate-in { opacity: 1; transform: none; }
+  .animate-in { opacity: 1; transform: none; filter: none; }
   .lib-card,
   .product-gallery.animate-in .product-gallery__item {
     opacity: 1 !important;

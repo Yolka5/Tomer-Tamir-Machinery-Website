@@ -46,7 +46,12 @@
     var current = window.scrollY;
     var target = current;
     var looping = false;
-    var EASE = 0.01;
+    /* Time-based easing: the old 1%-per-frame lerp took ~7s to settle on a
+       60Hz screen and ~3s on 144Hz. TAU is the time constant in seconds, so
+       the glide feels the same on every display and stops shortly after the
+       wheel does. */
+    var TAU = 0.14;
+    var lastT = 0;
 
     function maxScroll() {
       return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -84,11 +89,14 @@
       window.scrollTo({ top: y, left: 0, behavior: 'instant' });
     }
 
-    function loop() {
-      current += (target - current) * EASE;
+    function loop(now) {
+      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+      lastT = now;
+      current += (target - current) * (1 - Math.exp(-dt / TAU));
       if (Math.abs(target - current) < 0.4) {
         current = target;
         looping = false;
+        lastT = 0;
       }
       setScroll(current);
       if (looping) requestAnimationFrame(loop);
