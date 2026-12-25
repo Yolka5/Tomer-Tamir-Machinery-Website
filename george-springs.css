@@ -70,6 +70,7 @@ body.gs {
   transition: opacity 350ms ease;
 }
 .gs-pill img { border-radius: 4px; }
+.gs-pill--ghost img, .gs-foot__group img { filter: invert(1) brightness(1.2); }
 .gs-pill--light { background: #fff; color: var(--gs-ink); }
 .gs-pill--ghost {
   color: #fff;

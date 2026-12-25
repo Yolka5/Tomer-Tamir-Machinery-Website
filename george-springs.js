@@ -106,8 +106,14 @@
       var shade = (0.16 + 0.84 * lit) * depth;
       var lw = wire * (A.s + B.s) * 0.5;
       ctx.lineCap = 'butt';
-      ctx.strokeStyle = 'rgb(' + (base[0] * shade | 0) + ',' + (base[1] * shade | 0) + ',' + (base[2] * shade | 0) + ')';
+      /* a darker full-width pass, then a narrower lit core, reads as a
+         round wire instead of a flat ribbon */
+      var edge = shade * 0.42;
+      ctx.strokeStyle = 'rgb(' + (base[0] * edge | 0) + ',' + (base[1] * edge | 0) + ',' + (base[2] * edge | 0) + ')';
       ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      ctx.strokeStyle = 'rgb(' + (base[0] * shade | 0) + ',' + (base[1] * shade | 0) + ',' + (base[2] * shade | 0) + ')';
+      ctx.lineWidth = lw * 0.66;
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
       var spec = Math.pow(lit, 9) * depth;
       if (spec > 0.04) {
@@ -135,7 +141,7 @@
   var LOOKS = [
     { turns: 7, radius: 0.15, length: 0.42, wire: 0.13, temper: 0 },
     { turns: 26, radius: 0.07, length: 0.56, wire: 0.1, temper: 0.08 },
-    { turns: 5.2, radius: 0.27, length: 0.6, wire: 0.3, temper: 0 },
+    { turns: 5.2, radius: 0.23, length: 0.58, wire: 0.3, temper: 0 },
     { turns: 9, radius: 0.19, length: 0.62, wire: 0.17, temper: 1 }
   ];
 
@@ -187,8 +193,8 @@
       var ph2 = phone();
       seqCoil.draw({
         turns: mix(A.turns, B.turns, k),
-        radius: mix(A.radius, B.radius, k) * (ph2 ? 1.25 : 1),
-        length: mix(A.length, B.length, k) * (ph2 ? 1.25 : 1),
+        radius: mix(A.radius, B.radius, k) * (ph2 ? 1.05 : 1),
+        length: mix(A.length, B.length, k) * (ph2 ? 1.2 : 1),
         wire: mix(A.wire, B.wire, k),
         temper: mix(A.temper, B.temper, k),
         spin: f * Math.PI * 0.9,
