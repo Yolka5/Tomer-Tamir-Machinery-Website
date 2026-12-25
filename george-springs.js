@@ -49,7 +49,7 @@
   Coil.prototype.draw = function (p) {
     var ctx = this.ctx, w = this.w, h = this.h;
     ctx.clearRect(0, 0, w, h);
-    var unit = Math.min(w, h * 1.6);
+    var unit = Math.min(w, h * 1.35);
     var R = p.radius * unit;
     var L = p.length * w;
     var wire = Math.max(0.8, p.wire * R);
@@ -57,7 +57,7 @@
     var endT = Math.min(0.9, turns * 0.08); /* closed end coils */
     var active = Math.max(0.1, turns - endT * 2);
     var span = active + endT * 2 * 0.18;
-    var steps = Math.ceil(turns * 56);
+    var steps = Math.ceil(turns * 72);
     var cy = Math.cos(p.yaw), sy = Math.sin(p.yaw);
     var cr = Math.cos(p.roll), sr = Math.sin(p.roll);
     var focal = unit * 2.6;
@@ -90,9 +90,14 @@
 
     segs.sort(function (A, B) { return (B[0].z + B[1].z) - (A[0].z + A[1].z); });
 
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'butt';
     for (var i = 0; i < segs.length; i++) {
-      var A = segs[i][0], B = segs[i][1];
+      var A0 = segs[i][0], B0 = segs[i][1];
+      /* stretch each piece a little past its ends so neighbours overlap
+         without the scalloped edge that round caps leave */
+      var ex = (B0.x - A0.x) * 0.35, ey = (B0.y - A0.y) * 0.35;
+      var A = { x: A0.x - ex, y: A0.y - ey, s: A0.s, lit: A0.lit, t: A0.t };
+      var B = { x: B0.x + ex, y: B0.y + ey, s: B0.s, lit: B0.lit, t: B0.t };
       var lit = (A.lit + B.lit) * 0.5;
       var t = (A.t + B.t) * 0.5;
       var tc = temperAt(t);
@@ -107,8 +112,8 @@
       if (spec > 0.04) {
         ctx.strokeStyle = 'rgba(255,255,255,' + (spec * 0.85).toFixed(3) + ')';
         ctx.lineWidth = Math.max(0.6, lw * 0.28);
-        var off = lw * 0.18;
-        ctx.beginPath(); ctx.moveTo(A.x - off * 0.4, A.y - off); ctx.lineTo(B.x - off * 0.4, B.y - off); ctx.stroke();
+        var off = lw * 0.2;
+        ctx.beginPath(); ctx.moveTo(A.x - off * 0.5, A.y - off); ctx.lineTo(B.x - off * 0.5, B.y - off); ctx.stroke();
       }
     }
   };
@@ -158,15 +163,15 @@
       var ph = phone();
       heroCoil.draw({
         turns: 9,
-        radius: ph ? 0.2 : 0.2,
-        length: mix(ph ? 1.1 : 0.78, ph ? 0.62 : 0.46, hp),
+        radius: ph ? 0.2 : 0.15,
+        length: mix(ph ? 0.95 : 0.62, ph ? 0.55 : 0.38, hp),
         wire: 0.15,
         temper: mix(0.55, 1, hp),
         spin: hp * Math.PI * 1.4 + state.px * 0.5,
         yaw: (ph ? 0.5 : 0.62) + state.px * 0.18,
         roll: (ph ? -0.42 : -0.24) + state.py * 0.06,
-        cx: ph ? 0.5 : 0.6,
-        cy: ph ? 0.34 : 0.4
+        cx: ph ? 0.5 : 0.62,
+        cy: ph ? 0.3 : 0.38
       });
       open.style.setProperty('--gs-out', clamp((state.heroP - 0.15) / 0.6, 0, 1).toFixed(3));
     }
