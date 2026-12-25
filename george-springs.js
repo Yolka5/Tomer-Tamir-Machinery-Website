@@ -140,7 +140,7 @@
   /* One look per beat: first order, microsprings, landing gear, own steel. */
   var LOOKS = [
     { turns: 7, radius: 0.15, length: 0.42, wire: 0.13, temper: 0 },
-    { turns: 26, radius: 0.07, length: 0.56, wire: 0.065, temper: 0.08 },
+    { turns: 26, radius: 0.07, length: 0.56, wire: 0.09, temper: 0.08 },
     { turns: 5.2, radius: 0.23, length: 0.58, wire: 0.3, temper: 0 },
     { turns: 9, radius: 0.19, length: 0.62, wire: 0.17, temper: 1 }
   ];
